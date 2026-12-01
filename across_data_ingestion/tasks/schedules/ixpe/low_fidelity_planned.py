@@ -1,3 +1,5 @@
+import uuid
+
 import astropy.units as u  # type: ignore[import-untyped]
 import bs4
 import httpx
@@ -83,7 +85,7 @@ def query_ixpe_schedule() -> pd.DataFrame:
 
 
 def ixpe_to_across_schedule(
-    telescope_id: str,
+    telescope_id: uuid.UUID,
     data: pd.DataFrame,
     status: sdk.ScheduleStatus,
     fidelity: sdk.ScheduleFidelity,
@@ -109,7 +111,9 @@ def ixpe_to_across_schedule(
 
 
 def ixpe_to_across_observation(
-    instrument_id: str, row: dict, instrument_footprint: list[list[sdk.Point]] | None
+    instrument_id: uuid.UUID,
+    row: dict,
+    instrument_footprint: list[list[sdk.Point]] | None,
 ) -> sdk.ObservationCreate:
     """
     Creates a IXPE observation from the provided row of data.

@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime
 
 import pandas as pd
@@ -49,7 +50,7 @@ def designate_mjd_to_datetime(row: pd.Series, which: str) -> datetime:
 
 
 def rubin_to_across_schedule(
-    telescope_id: str,
+    telescope_id: uuid.UUID,
     data: pd.DataFrame,
     status: sdk.ScheduleStatus,
     fidelity: sdk.ScheduleFidelity,
@@ -77,7 +78,7 @@ def rubin_to_across_schedule(
 
 
 def rubin_observation_to_across_observation(
-    instrument_id: str,
+    instrument_id: uuid.UUID,
     row: pd.Series,
     observation_type: sdk.ObservationType,
     observation_status: sdk.ObservationStatus,

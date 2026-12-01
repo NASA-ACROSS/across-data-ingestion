@@ -7,9 +7,9 @@ from across_data_ingestion.tasks.schedules.rubin.low_fidelity_planned import (
     get_low_fidelity_planned_schedules_data,
     ingest,
 )
+from across_data_ingestion.util.across_server import sdk
 
 from .mocks.mock_rubin_obsloctap_query import result as rubin_obsloctap_result
-from .mocks.rubin_across_schedule import schedule as expected_schedule
 
 
 class TestRubinLowFidelityScheduleIngestionTask:
@@ -25,10 +25,16 @@ class TestRubinLowFidelityScheduleIngestionTask:
 
             return mock
 
-        def test_should_create_across_schedules(self, mock_schedule_api: MagicMock):
+        def test_should_create_across_schedules(
+            self,
+            mock_schedule_api: MagicMock,
+            expected_low_fi_planned_schedule: sdk.ScheduleCreate,
+        ):
             """Should create ACROSS schedules"""
             ingest()
-            mock_schedule_api.create_schedule.assert_called_with(expected_schedule)
+            mock_schedule_api.create_schedule.assert_called_with(
+                expected_low_fi_planned_schedule
+            )
 
         def test_should_log_error_when_rubin_query_returns_none(
             self,

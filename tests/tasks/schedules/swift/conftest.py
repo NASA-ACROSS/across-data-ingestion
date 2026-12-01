@@ -10,6 +10,16 @@ import across_data_ingestion.tasks.schedules.swift.low_fidelity_planned as plann
 import across_data_ingestion.tasks.schedules.swift.util as task
 
 from .mocks import fake_swift_plan
+from .mocks.swift_as_flown_schedule import (  # noqa: F401
+    expected_bat_as_flown_schedule,
+    expected_uvot_as_flown_schedule,
+    expected_xrt_as_flown_schedule,
+)
+from .mocks.swift_low_fidelity_planned_schedule import (  # noqa: F401
+    expected_bat_low_fi_planned_schedule,
+    expected_uvot_low_fi_planned_schedule,
+    expected_xrt_low_fi_planned_schedule,
+)
 
 
 class FakeUVOTModeEntry(pydantic.BaseModel):

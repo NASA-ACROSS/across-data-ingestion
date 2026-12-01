@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime, timedelta
 
 import structlog
@@ -44,7 +45,7 @@ def query_nustar_catalog(start_time: int) -> Table:
     return table
 
 
-def create_schedule(telescope_id: str, data: Table) -> sdk.ScheduleCreate:
+def create_schedule(telescope_id: uuid.UUID, data: Table) -> sdk.ScheduleCreate:
     begin = Time(f"{min(data['time'])}", format="mjd").isot
     end = Time(f"{max(data['end_time'])}", format="mjd").isot
 
@@ -59,7 +60,7 @@ def create_schedule(telescope_id: str, data: Table) -> sdk.ScheduleCreate:
 
 
 def transform_to_observation(
-    instrument_id: str,
+    instrument_id: uuid.UUID,
     row: Table.Row,
     instrument_footprint: list[list[sdk.Point]] | None,
 ) -> sdk.ObservationCreate:

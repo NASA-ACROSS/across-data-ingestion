@@ -10,10 +10,6 @@ from across_data_ingestion.tasks.schedules.nustar.low_fidelity_planned import (
 )
 from across_data_ingestion.util.across_server import sdk
 
-from .mocks.low_fidelity_planned_schedule import (
-    mock_low_fidelity_planned_schedule as expected_schedule,
-)
-
 
 class TestNustarAsFlownScheduleIngestionTask:
     class TestIngest:
@@ -78,18 +74,22 @@ class TestNustarAsFlownScheduleIngestionTask:
             self,
             field: str,
             mock_schedule_api: MagicMock,
+            expected_low_fi_planned_schedule: sdk.ScheduleCreate,
         ):
             """Should transform to expected schedule"""
             task.ingest()
             created_sched = mock_schedule_api.create_schedule.call_args_list[0].args[0]
 
-            assert getattr(created_sched, field) == getattr(expected_schedule, field)
+            assert getattr(created_sched, field) == getattr(
+                expected_low_fi_planned_schedule, field
+            )
 
         @pytest.mark.parametrize("field", sdk.ObservationCreate.model_fields)
         def test_should_transform_to_expected_observation(
             self,
             field: str,
             mock_schedule_api: MagicMock,
+            expected_low_fi_planned_schedule: sdk.ScheduleCreate,
         ):
             """Should transform to the expected observation"""
             task.ingest()
@@ -100,7 +100,7 @@ class TestNustarAsFlownScheduleIngestionTask:
             )
 
             assert getattr(created_obs, field) == getattr(
-                expected_schedule.observations[0], field
+                expected_low_fi_planned_schedule.observations[0], field
             )
 
     class TestReadPlannedScheduleTable:

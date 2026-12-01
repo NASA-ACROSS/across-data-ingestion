@@ -1,3 +1,4 @@
+import uuid
 from io import StringIO
 
 import astroquery.mast  # type: ignore[import-untyped]
@@ -270,7 +271,7 @@ def query_jwst_planned_execution_schedule(
 
 
 def jwst_to_across_schedule(
-    telescope_id: str,
+    telescope_id: uuid.UUID,
     data: pd.DataFrame,
     status: sdk.ScheduleStatus,
     fidelity: sdk.ScheduleFidelity,

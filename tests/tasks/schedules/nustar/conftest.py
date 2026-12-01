@@ -1,6 +1,5 @@
 import os
 from collections.abc import Generator
-from datetime import datetime
 from unittest.mock import MagicMock, patch
 
 import pandas as pd
@@ -11,6 +10,10 @@ from astropy.table import Table  # type: ignore[import-untyped]
 from astroquery.heasarc import Heasarc  # type: ignore[import-untyped]
 
 from across_data_ingestion.util.across_server import sdk
+
+from .mocks.low_fidelity_planned_schedule import (  # noqa: F401
+    expected_low_fi_planned_schedule,
+)
 
 
 ## SET DATA FROM TOP-LEVEL FIXTURES ##
@@ -88,26 +91,23 @@ def fake_planned_schedule_dataframe() -> pd.DataFrame:
 
 @pytest.fixture
 def fake_nustar_telescope(fake_telescope: sdk.Telescope) -> sdk.Telescope:
-    fake_telescope.id = "telescope_id"
-
-    for i in fake_telescope.instruments or []:
-        i.id = "instrument_id"
-        i.footprints = []
+    fake_telescope.name = "NUSTAR Telescope"
+    fake_telescope.short_name = "NUSTAR"
 
     return fake_telescope
 
 
 @pytest.fixture
-def fake_nustar_instrument() -> sdk.Instrument:
-    instrument = sdk.Instrument(
-        id="instrument_id",
-        telescope=sdk.IDNameSchema(
-            id="telescope_id", name="NUSTAR Telescope", short_name="NUSTAR"
-        ),
-        created_on=datetime.now(),
-        name="nustar instrument",
-        short_name="FAKE_INSTRUMENT",
-        footprints=[],
+def fake_nustar_instrument(
+    fake_instrument: sdk.Instrument, fake_telescope: sdk.Telescope
+) -> sdk.Instrument:
+    fake_instrument.name = "nustar instrument"
+    fake_instrument.short_name = "FAKE_INSTRUMENT"
+    fake_instrument.footprints = []
+    fake_instrument.telescope = sdk.IDNameSchema(
+        id=fake_telescope.id,
+        name=fake_telescope.name,
+        short_name=fake_telescope.short_name,
     )
 
-    return instrument
+    return fake_instrument

@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime
 from unittest.mock import MagicMock, patch
 
@@ -43,35 +44,41 @@ def mock_httpx_get(
 ## ACROSS SERVER SDK ##
 
 
+@pytest.fixture
+def fake_filter() -> sdk.Filter:
+    id = uuid.uuid4()
+    return sdk.Filter(
+        id=id,
+        created_on=datetime.now(),
+        name="fake filter",
+        instrument_id=id,
+        peak_wavelength=50,
+        min_wavelength=0,
+        max_wavelength=100,
+        is_operational=True,
+        sensitivity_depth=None,
+        sensitivity_depth_unit=None,
+        sensitivity_time_seconds=None,
+        reference_url=None,
+    )
+
+
 ### INSTRUMENT ###
 @pytest.fixture
-def fake_instrument() -> sdk.Instrument:
-    return sdk.Instrument(
-        id="instrument-id",
+def fake_instrument(fake_filter: sdk.Filter) -> sdk.TelescopeInstrument:
+    id = uuid.uuid4()
+    return sdk.TelescopeInstrument(
+        id=id,
         created_on=datetime.now(),
         name="Test instrument",
-        short_name="tt",
-        filters=[
-            sdk.Filter(
-                id="filter-id",
-                created_on=datetime.now(),
-                name="fake filter",
-                instrument_id="instrument-id",
-                peak_wavelength=50,
-                min_wavelength=0,
-                max_wavelength=100,
-                is_operational=True,
-                sensitivity_depth=None,
-                sensitivity_depth_unit=None,
-                sensitivity_time_seconds=None,
-                reference_url=None,
-            )
-        ],
+        short_name="test",
+        is_observation_request_enabled=True,
+        filters=[fake_filter],
     )
 
 
 @pytest.fixture
-def mock_instrument_api(fake_instrument: sdk.Instrument) -> MagicMock:
+def mock_instrument_api(fake_instrument: sdk.TelescopeInstrument) -> MagicMock:
     mock = MagicMock()
     mock.get_instruments = MagicMock(return_value=[fake_instrument])
 
@@ -89,21 +96,13 @@ def mock_instrument_api_cls(mock_instrument_api: MagicMock) -> MagicMock:
 
 ### TELESCOPE ###
 @pytest.fixture
-def fake_telescope() -> sdk.Telescope:
+def fake_telescope(fake_instrument: sdk.TelescopeInstrument) -> sdk.Telescope:
     return sdk.Telescope(
-        id="test-telescope-id",
+        id=uuid.uuid4(),
         created_on=datetime.now(),
         name="Test Telescope",
         short_name="tt",
-        instruments=[
-            sdk.TelescopeInstrument(
-                id="test-instrument-id",
-                name="Test Instrument",
-                short_name="ti",
-                created_on=datetime.now(),
-                footprints=[],
-            )
-        ],
+        instruments=[fake_instrument],
     )
 
 
@@ -126,9 +125,9 @@ def mock_telescope_api_cls(mock_telescope_api: MagicMock) -> MagicMock:
 
 ### OBSERVATORY ###
 @pytest.fixture
-def fake_observatory() -> sdk.Observatory:
+def fake_observatory(fake_telescope: sdk.Telescope) -> sdk.Observatory:
     return sdk.Observatory(
-        id="uuid",
+        id=uuid.uuid4(),
         created_on=datetime.fromisoformat("2025-07-15T00:00:00"),
         name="Treedome Space Observatory",
         short_name="MT",
@@ -139,9 +138,9 @@ def fake_observatory() -> sdk.Observatory:
         ),
         telescopes=[
             sdk.IDNameSchema(
-                id="uuid",
-                name="Treedome Telescope",
-                short_name="tree",
+                id=fake_telescope.id,
+                name=fake_telescope.name,
+                short_name=fake_telescope.short_name,
             )
         ],
         ephemeris_types=[
@@ -157,7 +156,7 @@ def fake_observatory() -> sdk.Observatory:
 
 
 @pytest.fixture
-def mock_observatory_api(fake_observatory: sdk.Telescope) -> MagicMock:
+def mock_observatory_api(fake_observatory: sdk.Observatory) -> MagicMock:
     mock = MagicMock()
     mock.get_observatories = MagicMock(return_value=[fake_observatory])
 

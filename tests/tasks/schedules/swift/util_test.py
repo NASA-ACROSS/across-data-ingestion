@@ -1,3 +1,4 @@
+import uuid
 from unittest.mock import MagicMock
 
 import pytest
@@ -6,8 +7,16 @@ import structlog
 import across_data_ingestion.tasks.schedules.swift.util as task_util
 from across_data_ingestion.util.across_server import sdk
 
-from .mocks import swift_as_flown_schedule as expected_as_flown_schedule
-from .mocks import swift_low_fidelity_planned_schedule as expected_planned_schedule
+PLANNED_SCHEDULE_FIXTURES = [
+    pytest.param("expected_xrt_low_fi_planned_schedule", 0, id="xrt"),
+    pytest.param("expected_bat_low_fi_planned_schedule", 1, id="bat"),
+    pytest.param("expected_uvot_low_fi_planned_schedule", 2, id="uvot"),
+]
+AS_FLOWN_SCHEDULE_FIXTURES = [
+    pytest.param("expected_xrt_as_flown_schedule", 0, id="xrt"),
+    pytest.param("expected_bat_as_flown_schedule", 1, id="bat"),
+    pytest.param("expected_uvot_as_flown_schedule", 2, id="uvot"),
+]
 
 
 @pytest.fixture(autouse=True)
@@ -36,7 +45,7 @@ class TestCreateUVOTObservations:
         self, fake_swift_obs_entries: list[task_util.SwiftObservationEntry]
     ):
         observations = task_util.create_uvot_observations(
-            instrument_id="instrument-id",
+            instrument_id=uuid.uuid4(),
             observation_data=fake_swift_obs_entries,
             observation_status=sdk.ObservationStatus.PLANNED,
             instrument_footprint=[],
@@ -56,7 +65,7 @@ class TestCreateUVOTObservations:
         filters[0]["filter_name"] = "unknown_filter"
 
         task_util.create_uvot_observations(
-            instrument_id="instrument-id",
+            instrument_id=uuid.uuid4(),
             observation_data=fake_swift_obs_entries,
             observation_status=sdk.ObservationStatus.PLANNED,
             instrument_footprint=[],
@@ -130,21 +139,19 @@ class TestCreateAcrossSchedule:
         assert isinstance(schedule, sdk.ScheduleCreate)
 
     @pytest.mark.parametrize(
-        "type, expected_schedule, call_idx",
-        [
-            ("xrt", expected_planned_schedule.expected_xrt, 0),
-            ("bat", expected_planned_schedule.expected_bat, 1),
-            ("uvot", expected_planned_schedule.expected_uvot, 2),
-        ],
+        "expected_schedule_fixture, call_idx", PLANNED_SCHEDULE_FIXTURES
     )
     def test_should_transform_to_expected_planned_schedule_by_telescope(
         self,
-        type: str,
-        expected_schedule: sdk.ScheduleCreate,
+        expected_schedule_fixture: str,
         call_idx: int,
+        request: pytest.FixtureRequest,
         mock_schedule_api: MagicMock,
         fake_swift_obs_entries: list[task_util.SwiftObservationEntry],
     ):
+        expected_schedule: sdk.ScheduleCreate = request.getfixturevalue(
+            expected_schedule_fixture
+        )
         handler = task_util.SwiftScheduleHandler(
             observation_status=sdk.ObservationStatus.PLANNED,
             schedule_status=sdk.ScheduleStatus.PLANNED,
@@ -163,21 +170,19 @@ class TestCreateAcrossSchedule:
         assert created_sched == expected_schedule
 
     @pytest.mark.parametrize(
-        "type, expected_obs, call_idx",
-        [
-            ("xrt", expected_planned_schedule.expected_xrt.observations[0], 0),
-            ("bat", expected_planned_schedule.expected_bat.observations[0], 1),
-            ("uvot", expected_planned_schedule.expected_uvot.observations[0], 2),
-        ],
+        "expected_schedule_fixture, call_idx", PLANNED_SCHEDULE_FIXTURES
     )
     def test_should_transform_to_expected_planned_observation_by_telescope(
         self,
-        type: str,
-        expected_obs: sdk.ObservationCreate,
+        expected_schedule_fixture: str,
         call_idx: int,
+        request: pytest.FixtureRequest,
         mock_schedule_api: MagicMock,
         fake_swift_obs_entries: list[task_util.SwiftObservationEntry],
     ):
+        expected_obs: sdk.ObservationCreate = request.getfixturevalue(
+            expected_schedule_fixture
+        ).observations[0]
         handler = task_util.SwiftScheduleHandler(
             observation_status=sdk.ObservationStatus.PLANNED,
             schedule_status=sdk.ScheduleStatus.PLANNED,
@@ -196,21 +201,19 @@ class TestCreateAcrossSchedule:
         assert created_obs == expected_obs
 
     @pytest.mark.parametrize(
-        "type, expected_schedule, call_idx",
-        [
-            ("xrt", expected_as_flown_schedule.expected_xrt, 0),
-            ("bat", expected_as_flown_schedule.expected_bat, 1),
-            ("uvot", expected_as_flown_schedule.expected_uvot, 2),
-        ],
+        "expected_schedule_fixture, call_idx", AS_FLOWN_SCHEDULE_FIXTURES
     )
     def test_should_transform_to_expected_as_flown_schedule_by_telescope(
         self,
-        type: str,
-        expected_schedule: sdk.ScheduleCreate,
+        expected_schedule_fixture: str,
         call_idx: int,
+        request: pytest.FixtureRequest,
         mock_schedule_api: MagicMock,
         fake_swift_obs_entries: list[task_util.SwiftObservationEntry],
     ):
+        expected_schedule: sdk.ScheduleCreate = request.getfixturevalue(
+            expected_schedule_fixture
+        )
         handler = task_util.SwiftScheduleHandler(
             observation_status=sdk.ObservationStatus.PERFORMED,
             schedule_status=sdk.ScheduleStatus.PERFORMED,
@@ -229,21 +232,19 @@ class TestCreateAcrossSchedule:
         assert created_sched == expected_schedule
 
     @pytest.mark.parametrize(
-        "type, expected_obs, call_idx",
-        [
-            ("xrt", expected_as_flown_schedule.expected_xrt.observations[0], 0),
-            ("bat", expected_as_flown_schedule.expected_bat.observations[0], 1),
-            ("uvot", expected_as_flown_schedule.expected_uvot.observations[0], 2),
-        ],
+        "expected_schedule_fixture, call_idx", AS_FLOWN_SCHEDULE_FIXTURES
     )
     def test_should_transform_to_expected_as_flown_observation_by_telescope(
         self,
-        type: str,
-        expected_obs: sdk.ObservationCreate,
+        expected_schedule_fixture: str,
         call_idx: int,
+        request: pytest.FixtureRequest,
         mock_schedule_api: MagicMock,
         fake_swift_obs_entries: list[task_util.SwiftObservationEntry],
     ):
+        expected_obs: sdk.ObservationCreate = request.getfixturevalue(
+            expected_schedule_fixture
+        ).observations[0]
         handler = task_util.SwiftScheduleHandler(
             observation_status=sdk.ObservationStatus.PERFORMED,
             schedule_status=sdk.ScheduleStatus.PERFORMED,

@@ -1,3 +1,5 @@
+import uuid
+
 import pydantic
 
 from ....util.across_server import sdk
@@ -19,7 +21,7 @@ TARGET_NAMES_TO_IGNORE = [
 
 
 class InstrumentInfo(pydantic.BaseModel):
-    id: str
+    id: uuid.UUID
     bandpass: sdk.Bandpass
     type: sdk.ObservationType
     footprint: list[list[sdk.Point]] | None

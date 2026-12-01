@@ -1,3 +1,4 @@
+import uuid
 from unittest.mock import MagicMock
 
 import pandas as pd
@@ -6,9 +7,6 @@ import pytest
 from across_data_ingestion.tasks.schedules.euclid.handler import EuclidScheduleHandler
 from across_data_ingestion.util.across_server import sdk
 
-from .mocks.mock_nisp_observations import mock_nisp_observations
-from .mocks.mock_vis_observations import mock_vis_observations
-
 
 class TestCreateVisObservations:
     @pytest.mark.parametrize("field", sdk.ObservationCreate.model_fields)
@@ -16,6 +14,7 @@ class TestCreateVisObservations:
         self,
         fake_pointing_file_data: list[dict],
         fake_vis_instrument: sdk.TelescopeInstrument,
+        mock_vis_observations: list[dict],
         field: str,
     ) -> None:
         """Should extract correct parameters from input DataFrame"""
@@ -41,6 +40,7 @@ class TestCreateNispObservations:
         self,
         fake_pointing_file_data: list[dict],
         fake_nisp_instrument: sdk.TelescopeInstrument,
+        mock_nisp_observations: list[dict],
         field: str,
     ) -> None:
         """Should extract correct parameters from input DataFrame"""
@@ -90,7 +90,9 @@ class TestCreateNispObservations:
 
 
 class TestCreateEuclidAcrossSchedule:
-    def test_should_create_schedule(self, fake_euclid_telescope_id: str) -> None:
+    def test_should_create_schedule(
+        self, fake_euclid_telescope_id: uuid.UUID, mock_vis_observations: list[dict]
+    ) -> None:
         """Should create ACROSS schedule"""
         mock_observations = [
             sdk.ObservationCreate.model_validate(mock_vis_observations[0])

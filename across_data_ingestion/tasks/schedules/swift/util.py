@@ -1,3 +1,4 @@
+import uuid
 from collections.abc import Callable
 from typing import Any
 
@@ -47,7 +48,7 @@ def build_uvot_mode_dict(modes: list[str]) -> dict[str, list[CustomUVOTModeEntry
 
 
 def swift_to_across_schedule(
-    telescope_id: str,
+    telescope_id: uuid.UUID,
     telescope_short_name: str,
     data: list[SwiftObservationEntry],
     status: sdk.ScheduleStatus,
@@ -75,7 +76,7 @@ def swift_to_across_schedule(
 
 
 def swift_to_across_observation(
-    instrument_id: str,
+    instrument_id: uuid.UUID,
     swift_obs: SwiftObservationEntry,
     bandpass: sdk.Bandpass,
     observation_type: sdk.ObservationType,
@@ -120,7 +121,7 @@ def swift_to_across_observation(
 
 
 def create_observations(
-    instrument_id: str,
+    instrument_id: uuid.UUID,
     observation_data: list[SwiftObservationEntry],
     observation_status: sdk.ObservationStatus,
     instrument_footprint: list[list[sdk.Point]] | None,
@@ -143,7 +144,7 @@ def create_observations(
 
 
 def create_uvot_observations(
-    instrument_id: str,
+    instrument_id: uuid.UUID,
     observation_data: list[SwiftObservationEntry],
     observation_status: sdk.ObservationStatus,
     instrument_footprint: list[list[sdk.Point]] | None,

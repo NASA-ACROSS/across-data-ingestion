@@ -1,4 +1,5 @@
 import os
+import uuid
 from collections.abc import Generator
 from datetime import datetime
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -274,23 +275,24 @@ def fake_planned_exposure_catalog_df():
 
 
 @pytest.fixture
-def fake_instrument_id() -> str:
-    return "fake_instrument_id"
+def fake_instrument_id() -> uuid.UUID:
+    return uuid.uuid4()
 
 
 @pytest.fixture
 def fake_telescope() -> sdk.Telescope:
     return sdk.Telescope(
-        id="telescope_uuid",
+        id=uuid.uuid4(),
         name="Hubble Space Telescope",
         short_name="hst",
         created_on=datetime.now(),
         instruments=[
             sdk.TelescopeInstrument(
-                id="instrument_uuid",
+                id=uuid.uuid4(),
                 name="Wide Field Camera 3 - Infrared Channel",
                 short_name="HST_WFC3_IR",
                 created_on=datetime.now(),
+                is_observation_request_enabled=True,
             )
         ],
     )
@@ -298,7 +300,7 @@ def fake_telescope() -> sdk.Telescope:
 
 @pytest.fixture
 def fake_instrument(
-    fake_instrument_id: str,
+    fake_instrument_id: uuid.UUID,
     fake_telescope: sdk.Telescope,
     fake_filters: list[sdk.Filter],
 ) -> sdk.TelescopeInstrument:
@@ -314,14 +316,15 @@ def fake_instrument(
             short_name=fake_telescope.short_name,
         ),
         footprints=[],
+        is_observation_request_enabled=True,
     )
 
 
 @pytest.fixture
-def fake_filters(fake_instrument_id: str) -> list[sdk.Filter]:
+def fake_filters(fake_instrument_id: uuid.UUID) -> list[sdk.Filter]:
     filters = [
         {
-            "id": "fake_filter_id_1",
+            "id": uuid.uuid4(),
             "name": "FAKE HST FILTER",
             "short_name": "HST FAKE ABCD",
             "min_wavelength": 7103.999999999999,
@@ -336,7 +339,7 @@ def fake_filters(fake_instrument_id: str) -> list[sdk.Filter]:
             "is_operational": True,
         },
         {
-            "id": "fake_filter_id_2",
+            "id": uuid.uuid4(),
             "name": "FAKE HST FILTER 2",
             "short_name": "HST FAKE WXYZ",
             "min_wavelength": 12685.999999999998,

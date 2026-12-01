@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime, timedelta
 
 import pandas as pd
@@ -256,7 +257,7 @@ class EuclidScheduleHandler:
 
     def _create_euclid_across_schedule(
         self,
-        telescope_id: str,
+        telescope_id: uuid.UUID,
         schedule_status: sdk.ScheduleStatus,
         schedule_fidelity: sdk.ScheduleFidelity,
         schedule_name: str,

@@ -1,4 +1,5 @@
 import re
+import uuid
 from datetime import datetime
 from typing import Literal
 from urllib.error import HTTPError
@@ -223,7 +224,7 @@ def find_files_for_weeks_ahead(
 
 
 def transform_to_schedule(
-    telescope_id: str,
+    telescope_id: uuid.UUID,
     fermi_week_to_ingest: int,
     pointing_df: pd.DataFrame,
     fidelity: str,
@@ -250,7 +251,7 @@ def transform_to_schedule(
 
 
 def transform_to_observations(
-    instrument_id: str, fermi_week_to_ingest: int, df: pd.DataFrame
+    instrument_id: uuid.UUID, fermi_week_to_ingest: int, df: pd.DataFrame
 ):
     # Vectorize START/STOP → ISO times and exposure
     # Using vectorized processing as opposed to traditional for loops

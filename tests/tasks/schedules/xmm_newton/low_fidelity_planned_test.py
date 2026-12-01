@@ -13,7 +13,6 @@ from across_data_ingestion.tasks.schedules.xmm_newton.low_fidelity_planned impor
 from across_data_ingestion.util.across_server import sdk
 
 from .mocks.fake_scheduled_observation_data import fake_scheduled_observation_data
-from .mocks.low_fidelity_planned_mock_schedule_output import xmm_newton_planned_schedule
 
 
 class TestXMMNewtonLowFidelityPlannedScheduleIngestionTask:
@@ -51,22 +50,25 @@ class TestXMMNewtonLowFidelityPlannedScheduleIngestionTask:
             assert isinstance(args[0].observations[0], sdk.ObservationCreate)
 
         @pytest.mark.parametrize(
-            "instrument_id",
+            "instrument_fixture",
             [
-                "epic-pn_instrument_uuid",
-                "epic-mos_instrument_uuid",
-                "rgs_instrument_uuid",
-                "om_instrument_uuid",
+                pytest.param("fake_pn_instrument", id="epic-pn"),
+                pytest.param("fake_mos_instrument", id="epic-mos"),
+                pytest.param("fake_rgs_instrument", id="rgs"),
+                pytest.param("fake_om_instrument", id="om"),
             ],
         )
         @pytest.mark.parametrize("field", sdk.ObservationCreate.model_fields)
         def test_should_create_schedule_with_expected_parameters(
             self,
             mock_schedule_api: MagicMock,
-            instrument_id: str,
+            instrument_fixture: str,
             field: str,
+            request: pytest.FixtureRequest,
+            xmm_newton_planned_schedule: dict,
         ) -> None:
             """Should create the expected schedule"""
+            instrument_id = request.getfixturevalue(instrument_fixture).id
             ingest()
 
             created_schedule: sdk.ScheduleCreate = (

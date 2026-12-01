@@ -6,8 +6,6 @@ import pytest
 import across_data_ingestion.tasks.schedules.tess.low_fidelity_planned as task
 from across_data_ingestion.util.across_server import sdk
 
-from . import mocks
-
 MOCKS_FILE_BASE_PATH = os.path.join(os.path.dirname(__file__), "mocks")
 FAKE_POINTING_FILENAME = "TESS_pointings.csv"
 FAKE_ORBIT_TIMES_FILENAME = "TESS_orbit_times.csv"
@@ -43,20 +41,6 @@ def observation_indices(
         for sched_idx, schedule in enumerate(schedules)
         for obs_idx, _ in enumerate(schedule.observations)
     ]
-
-
-ORBIT_SCHEDULES = schedule_indices(
-    mocks.orbit_observations.ACROSS_schedule_output.expected
-)
-ORBIT_OBSERVATIONS = observation_indices(
-    mocks.orbit_observations.ACROSS_schedule_output.expected
-)
-PLACEHOLDER_SCHEDULES = schedule_indices(
-    mocks.placeholder_observations.ACROSS_schedule_output.expected
-)
-PLACEHOLDER_OBSERVATIONS = observation_indices(
-    mocks.placeholder_observations.ACROSS_schedule_output.expected
-)
 
 
 def override_csv_paths(monkeypatch: pytest.MonkeyPatch, mock_data_dir: str):
@@ -140,120 +124,23 @@ class Test:
             assert placeholder_obs.date_range == placeholder_schedule.date_range
 
 
-@pytest.mark.parametrize(
-    "schedule_idx",
-    schedule_indices(mocks.placeholder_observations.ACROSS_schedule_output.expected),
-)
+@pytest.mark.parametrize("mock_data_dir", MOCK_DATA_DIRS)
 @pytest.mark.parametrize("field", SCHEDULE_FIELDS)
-def test_should_create_schedule_with_expected_fields_for_placeholder(
+def test_should_create_schedules_with_expected_fields(
     monkeypatch: pytest.MonkeyPatch,
-    schedule_idx: int,
+    mock_data_dir: str,
     field: str,
     mock_schedule_api: MagicMock,
     fake_create_many_schedules: dict[str, sdk.ScheduleCreateMany],
+    subtests: pytest.Subtests,
 ):
-    """Test should ensure all schedules are created correctly with the correct data"""
-
-    override_csv_paths(monkeypatch, "placeholder_observations")
-
+    override_csv_paths(monkeypatch, mock_data_dir)
     task.ingest()
 
-    create_many: sdk.ScheduleCreateMany = (
-        mock_schedule_api.create_many_schedules.call_args[0][0]
-    )
+    got = mock_schedule_api.create_many_schedules.call_args[0][0].schedules
+    expected = fake_create_many_schedules[mock_data_dir].schedules
+    assert len(got) == len(expected)
 
-    got_schedule = create_many.schedules[schedule_idx]
-
-    expected: sdk.ScheduleCreateMany = fake_create_many_schedules[
-        "placeholder_observations"
-    ]
-    expected_schedule = expected.schedules[schedule_idx]
-
-    assert getattr(got_schedule, field) == getattr(expected_schedule, field)
-
-
-@pytest.mark.parametrize("schedule_idx", ORBIT_SCHEDULES)
-@pytest.mark.parametrize("field", SCHEDULE_FIELDS)
-def test_should_create_schedule_with_expected_fields_for_orbit(
-    monkeypatch: pytest.MonkeyPatch,
-    schedule_idx: int,
-    field: str,
-    mock_schedule_api: MagicMock,
-    fake_create_many_schedules: dict[str, sdk.ScheduleCreateMany],
-):
-    """Test should ensure all schedules are created correctly with the correct data"""
-
-    override_csv_paths(monkeypatch, "orbit_observations")
-
-    task.ingest()
-
-    create_many: sdk.ScheduleCreateMany = (
-        mock_schedule_api.create_many_schedules.call_args[0][0]
-    )
-
-    got_schedule = create_many.schedules[schedule_idx]
-
-    expected: sdk.ScheduleCreateMany = fake_create_many_schedules["orbit_observations"]
-    expected_schedule = expected.schedules[schedule_idx]
-
-    assert getattr(got_schedule, field) == getattr(expected_schedule, field)
-
-
-@pytest.mark.parametrize("sched_idx,obs_idx", PLACEHOLDER_OBSERVATIONS)
-@pytest.mark.parametrize("field", OBSERVATION_FIELDS)
-def test_should_create_observations_with_expected_fields_for_placeholder(
-    monkeypatch: pytest.MonkeyPatch,
-    sched_idx: int,
-    obs_idx: int,
-    field: str,
-    mock_schedule_api: MagicMock,
-    fake_create_many_schedules: dict[str, sdk.ScheduleCreateMany],
-):
-    """Test should ensure all schedules are created correctly with the correct data"""
-
-    dir = "placeholder_observations"
-
-    override_csv_paths(monkeypatch, dir)
-
-    task.ingest()
-
-    create_many: sdk.ScheduleCreateMany = (
-        mock_schedule_api.create_many_schedules.call_args[0][0]
-    )
-
-    expected: sdk.ScheduleCreateMany = fake_create_many_schedules[dir]
-
-    got_schedule = create_many.schedules[sched_idx].observations[obs_idx]
-    expected_schedule = expected.schedules[sched_idx].observations[obs_idx]
-
-    assert getattr(got_schedule, field) == getattr(expected_schedule, field)
-
-
-@pytest.mark.parametrize("sched_idx,obs_idx", ORBIT_OBSERVATIONS)
-@pytest.mark.parametrize("field", OBSERVATION_FIELDS)
-def test_should_create_observations_with_expected_fields_for_orbit(
-    monkeypatch: pytest.MonkeyPatch,
-    sched_idx: int,
-    obs_idx: int,
-    field: str,
-    mock_schedule_api: MagicMock,
-    fake_create_many_schedules: dict[str, sdk.ScheduleCreateMany],
-):
-    """Test should ensure all schedules are created correctly with the correct data"""
-
-    dir = "orbit_observations"
-
-    override_csv_paths(monkeypatch, dir)
-
-    task.ingest()
-
-    create_many: sdk.ScheduleCreateMany = (
-        mock_schedule_api.create_many_schedules.call_args[0][0]
-    )
-
-    expected: sdk.ScheduleCreateMany = fake_create_many_schedules[dir]
-
-    got_schedule = create_many.schedules[sched_idx].observations[obs_idx]
-    expected_schedule = expected.schedules[sched_idx].observations[obs_idx]
-
-    assert getattr(got_schedule, field) == getattr(expected_schedule, field)
+    for got_sched, exp_sched in zip(got, expected):
+        with subtests.test(schedule=exp_sched.name):
+            assert getattr(got_sched, field) == getattr(exp_sched, field)

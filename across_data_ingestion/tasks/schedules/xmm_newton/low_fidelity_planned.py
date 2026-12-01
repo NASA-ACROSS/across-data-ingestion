@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime, timedelta
 
 import astropy.units as u  # type: ignore[import-untyped]
@@ -243,7 +244,7 @@ def extract_om_exposures_from_observation_data(revolution_id: int) -> dict:
 
 
 def transform_to_across_schedule(
-    schedule_data: pd.DataFrame, telescope_id: str
+    schedule_data: pd.DataFrame, telescope_id: uuid.UUID
 ) -> sdk.ScheduleCreate:
     """Format the schedule data in the ACROSS format"""
     start_datetime = min(schedule_data["UTC Obs Start yyyy-mm-dd hh:mm:ss"].values)
@@ -267,7 +268,7 @@ def transform_to_across_observation(
     row: pd.Series,
     exposure_start: str,
     exposure_time: float,
-    instrument_id: str,
+    instrument_id: uuid.UUID,
     observation_type: sdk.ObservationType,
     bandpass: sdk.Bandpass,
     instrument_footprint: dict,

@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime
 from unittest.mock import MagicMock
 
@@ -6,6 +7,9 @@ import pytest
 import structlog
 
 from across_data_ingestion.util.across_server import sdk
+
+from .mocks.mock_nisp_observations import mock_nisp_observations  # noqa: F401
+from .mocks.mock_vis_observations import mock_vis_observations  # noqa: F401
 
 
 @pytest.fixture(autouse=True)
@@ -85,29 +89,31 @@ def mock_parse_pointing_file(
 
 
 @pytest.fixture()
-def fake_euclid_telescope_id() -> str:
-    return "euclid_telescope_uuid"
+def fake_euclid_telescope_id() -> uuid.UUID:
+    return uuid.uuid4()
 
 
 @pytest.fixture()
 def fake_vis_instrument() -> sdk.TelescopeInstrument:
     return sdk.TelescopeInstrument(
-        id="vis_instrument_uuid",
+        id=uuid.uuid4(),
         name="Euclid VIS",
         short_name="Euclid VIS",
         created_on=datetime.now(),
         footprints=[],
+        is_observation_request_enabled=False,
     )
 
 
 @pytest.fixture()
 def fake_nisp_instrument() -> sdk.TelescopeInstrument:
     return sdk.TelescopeInstrument(
-        id="nisp_instrument_uuid",
+        id=uuid.uuid4(),
         name="Euclid NISP",
         short_name="Euclid NISP",
         created_on=datetime.now(),
         footprints=[],
+        is_observation_request_enabled=False,
     )
 
 

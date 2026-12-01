@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime, timedelta
 from typing import NamedTuple, Type, cast
 
@@ -166,7 +167,7 @@ def read_timeline_file(filename: str) -> pd.DataFrame:
 
 
 def transform_to_across_schedule(
-    filename: str, telescope_id: str
+    filename: str, telescope_id: uuid.UUID
 ) -> sdk.ScheduleCreate:
     """Format the schedule data in the ACROSS format"""
     start_datetime = datetime.strptime(filename.replace("timeline_", ""), "%m_%d_%y")

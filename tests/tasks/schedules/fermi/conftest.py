@@ -194,16 +194,11 @@ def fake_schedule_create(
 
 @pytest.fixture
 def fake_observation_create(
-    fake_fermi_telescope: sdk.Telescope, fake_fermi_week: int
+    fake_instrument: sdk.Instrument, fake_fermi_week: int
 ) -> sdk.ObservationCreate:
-    id = (
-        fake_fermi_telescope.instruments[0].id
-        if fake_fermi_telescope.instruments is not None
-        else ""
-    )
 
     return sdk.ObservationCreate(
-        instrument_id=id,
+        instrument_id=fake_instrument.id,
         object_name=f"fermi_week_{fake_fermi_week}_observation_0",
         pointing_position=sdk.Coordinate(
             ra=30.83741569519043,
@@ -256,18 +251,21 @@ def fake_pointing_df() -> pd.DataFrame:
 
 
 @pytest.fixture
-def fake_fermi_telescope() -> sdk.Telescope:
+def fake_fermi_telescope(
+    fake_telescope: sdk.Telescope, fake_instrument: sdk.Instrument
+) -> sdk.Telescope:
     return sdk.Telescope(
-        id="fermi_lat_telescope_uuid",
+        id=fake_telescope.id,
         name="Large Area Telescope",
         short_name="fermi_lat",
         created_on=datetime.now(),
         instruments=[
             sdk.TelescopeInstrument(
-                id="fermi_lat_instrument_uuid",
+                id=fake_instrument.id,
                 name="Large Area Telescope",
                 short_name="LAT",
                 created_on=datetime.now(),
+                is_observation_request_enabled=False,
             )
         ],
     )
