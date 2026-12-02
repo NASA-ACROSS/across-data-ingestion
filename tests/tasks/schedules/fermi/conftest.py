@@ -53,10 +53,10 @@ def fake_fermi_html(fake_fermi_week: int) -> str:
         '<a href="?C=D;O=A">Description</a>\n'
         "<hr>\n"
         '<img src="/icons/back.gif" alt="[DIR]"><a href="/ssc/observations/timeline/ft2/">Parent Directory</a>-<img src="/icons/unknown.gif" alt="[   ]"> \n'
-        f'<a href="FERMI_POINTING_FINAL_{fake_fermi_week}_2025065_2025072_00.fits">FERMI_POINTING_FINAL_{fake_fermi_week}_2025065_2025072_00.fits</a> 19-May-2010 13:19  970K  <img src="/icons/unknown.gif" alt="[   ]">\n'
-        f'<a href="FERMI_POINTING_FINAL_{fake_fermi_week + 1}_2025072_2025079_00.fits">FERMI_POINTING_FINAL_{fake_fermi_week + 1}_2025072_2025079_00.fits</a> 25-May-2010 13:19  970K  <img src="/icons/unknown.gif" alt="[   ]">\n'
-        f'<a href="FERMI_POINTING_PRELIM_{fake_fermi_week + 3}_2025086_2025093_00.fits">FERMI_POINTING_PRELIM_{fake_fermi_week + 3}_2025086_2025093_00.fits</a> 20-May-2010 13:19  970K  <img src="/icons/unknown.gif" alt="[   ]">\n'
-        f'<a href="FERMI_POINTING_PRELIM_{fake_fermi_week + 3}_2025086_2025093_00.fits">FERMI_POINTING_PRELIM_{fake_fermi_week + 3}_2025086_2025093_01.fits</a> 21-May-2010 13:19  970K  <img src="/icons/unknown.gif" alt="[   ]">\n'
+        f'<a href="FERMI_POINTING_FINAL_{fake_fermi_week}_2025065_2025072_00.fits">FERMI_POINTING_FINAL_{fake_fermi_week}_2025065_2025072_00.fits</a> 2010-05-19 13:19  970K  <img src="/icons/unknown.gif" alt="[   ]">\n'
+        f'<a href="FERMI_POINTING_FINAL_{fake_fermi_week + 1}_2025072_2025079_00.fits">FERMI_POINTING_FINAL_{fake_fermi_week + 1}_2025072_2025079_00.fits</a> 2010-05-25 13:19  970K  <img src="/icons/unknown.gif" alt="[   ]">\n'
+        f'<a href="FERMI_POINTING_PRELIM_{fake_fermi_week + 3}_2025086_2025093_00.fits">FERMI_POINTING_PRELIM_{fake_fermi_week + 3}_2025086_2025093_00.fits</a> 2010-05-20 13:19  970K  <img src="/icons/unknown.gif" alt="[   ]">\n'
+        f'<a href="FERMI_POINTING_PRELIM_{fake_fermi_week + 3}_2025086_2025093_00.fits">FERMI_POINTING_PRELIM_{fake_fermi_week + 3}_2025086_2025093_01.fits</a> 2010-05-21 13:19  970K  <img src="/icons/unknown.gif" alt="[   ]">\n'
         "<hr>\n"
         "</pre>\n"
         "</body>\n"
