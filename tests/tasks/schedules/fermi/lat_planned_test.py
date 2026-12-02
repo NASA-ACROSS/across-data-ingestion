@@ -1,3 +1,4 @@
+import uuid
 from collections.abc import Generator
 from datetime import datetime
 from email.message import Message
@@ -294,7 +295,9 @@ class TestTransformObservations:
     def test_should_transform_data_to_observations(
         self, fake_pointing_df: pd.DataFrame
     ):
-        observations = lat_planned.transform_to_observations("id", 1, fake_pointing_df)
+        observations = lat_planned.transform_to_observations(
+            uuid.uuid4(), 1, fake_pointing_df
+        )
 
         assert isinstance(observations[0], sdk.ObservationCreate)
 
@@ -345,7 +348,9 @@ class TestTransformObservations:
     def test_should_map_over_array_data_without_changing_order(
         self, fake_pointing_df: pd.DataFrame, field, extract_obs, extract_df
     ):
-        observations = lat_planned.transform_to_observations("id", 1, fake_pointing_df)
+        observations = lat_planned.transform_to_observations(
+            uuid.uuid4(), 1, fake_pointing_df
+        )
 
         actual = extract_obs(observations)
         expected_vals = extract_df(fake_pointing_df)

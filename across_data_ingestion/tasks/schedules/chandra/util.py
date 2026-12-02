@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime
 
 import structlog
@@ -103,14 +104,18 @@ def match_instrument_from_tap_observation(
             tap_observation=tap_obs,
         )
         return sdk.TelescopeInstrument(
-            id="", name="", short_name="", created_on=datetime.now()
+            id=uuid.uuid4(),
+            name="",
+            short_name="",
+            created_on=datetime.now(),
+            is_observation_request_enabled=False,
         )
 
     return instruments_by_short_name[short_name]
 
 
 def create_schedule(
-    telescope_id: str,
+    telescope_id: uuid.UUID,
     tap_observations: Table,
     schedule_type: str,
     schedule_status: sdk.ScheduleStatus,

@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime
 from unittest.mock import MagicMock
 
@@ -8,6 +9,10 @@ import structlog
 
 import across_data_ingestion.tasks.schedules.xmm_newton.low_fidelity_planned as task
 from across_data_ingestion.util.across_server import sdk
+
+from .mocks.low_fidelity_planned_mock_schedule_output import (  # noqa: F401
+    xmm_newton_planned_schedule,
+)
 
 
 @pytest.fixture
@@ -27,53 +32,82 @@ def set_sdk_data(
 
 
 @pytest.fixture
-def fake_instrument_id() -> str:
-    return "fake_instrument_id"
+def fake_instrument_id() -> uuid.UUID:
+    return uuid.uuid4()
 
 
 @pytest.fixture
-def fake_telescope() -> sdk.Telescope:
+def fake_mos_instrument() -> sdk.TelescopeInstrument:
+    return sdk.TelescopeInstrument(
+        id=uuid.uuid4(),
+        name="European Photon Imaging Camera - MOS",
+        short_name="EPIC-MOS",
+        created_on=datetime.now(),
+        filters=[],
+        is_observation_request_enabled=False,
+    )
+
+
+@pytest.fixture
+def fake_pn_instrument() -> sdk.TelescopeInstrument:
+    return sdk.TelescopeInstrument(
+        id=uuid.uuid4(),
+        name="European Photon Imaging Camera - pn",
+        short_name="EPIC-PN",
+        created_on=datetime.now(),
+        filters=[],
+        is_observation_request_enabled=False,
+    )
+
+
+@pytest.fixture
+def fake_rgs_instrument() -> sdk.TelescopeInstrument:
+    return sdk.TelescopeInstrument(
+        id=uuid.uuid4(),
+        name="Reflection Grating Spectrometer",
+        short_name="RGS",
+        created_on=datetime.now(),
+        filters=[],
+        is_observation_request_enabled=False,
+    )
+
+
+@pytest.fixture
+def fake_om_instrument() -> sdk.TelescopeInstrument:
+    return sdk.TelescopeInstrument(
+        id=uuid.uuid4(),
+        name="Optical Monitor",
+        short_name="OM",
+        created_on=datetime.now(),
+        filters=[],
+        is_observation_request_enabled=False,
+    )
+
+
+@pytest.fixture
+def fake_telescope(
+    fake_mos_instrument: sdk.TelescopeInstrument,
+    fake_pn_instrument: sdk.TelescopeInstrument,
+    fake_rgs_instrument: sdk.TelescopeInstrument,
+    fake_om_instrument: sdk.TelescopeInstrument,
+) -> sdk.Telescope:
     return sdk.Telescope(
-        id="telescope_uuid",
+        id=uuid.uuid4(),
         name="X-ray Multi-Mirror Mission",
         short_name="XMM-Newton",
         created_on=datetime.now(),
         instruments=[
-            sdk.TelescopeInstrument(
-                id="epic-mos_instrument_uuid",
-                name="European Photon Imaging Camera - MOS",
-                short_name="EPIC-MOS",
-                created_on=datetime.now(),
-                footprints=[],
-            ),
-            sdk.TelescopeInstrument(
-                id="epic-pn_instrument_uuid",
-                name="European Photon Imaging Camera - pn",
-                short_name="EPIC-PN",
-                created_on=datetime.now(),
-                footprints=[],
-            ),
-            sdk.TelescopeInstrument(
-                id="rgs_instrument_uuid",
-                name="Reflection Grating Spectrometer",
-                short_name="RGS",
-                created_on=datetime.now(),
-                footprints=[],
-            ),
-            sdk.TelescopeInstrument(
-                id="om_instrument_uuid",
-                name="Optical Monitor",
-                short_name="OM",
-                created_on=datetime.now(),
-                footprints=[],
-            ),
+            fake_mos_instrument,
+            fake_pn_instrument,
+            fake_rgs_instrument,
+            fake_om_instrument,
         ],
     )
 
 
 @pytest.fixture
 def fake_instrument(
-    fake_instrument_id: str,
+    fake_instrument_id: uuid.UUID,
     fake_telescope: sdk.Telescope,
     fake_filters: list[sdk.Filter],
 ) -> sdk.Instrument:
@@ -88,14 +122,15 @@ def fake_instrument(
             name=fake_telescope.name,
             short_name=fake_telescope.short_name,
         ),
+        is_observation_request_enabled=False,
     )
 
 
 @pytest.fixture
-def fake_filters(fake_instrument_id: str) -> list[sdk.Filter]:
+def fake_filters(fake_instrument_id: uuid.UUID) -> list[sdk.Filter]:
     filters = [
         {
-            "id": "fake_filter_id_1",
+            "id": uuid.uuid4(),
             "name": "FAKE XMM FILTER",
             "short_name": "XMM FAKE ABCD",
             "min_wavelength": 2000.0,
@@ -110,7 +145,7 @@ def fake_filters(fake_instrument_id: str) -> list[sdk.Filter]:
             "is_operational": True,
         },
         {
-            "id": "fake_filter_id_2",
+            "id": uuid.uuid4(),
             "name": "FAKE HST FILTER 2",
             "short_name": "HST FAKE WXYZ",
             "min_wavelength": 3500.0,

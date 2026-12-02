@@ -6,8 +6,6 @@ import pytest
 from across_data_ingestion.tasks.schedules.xrism.handler import XRISMScheduleHandler
 from across_data_ingestion.util.across_server import sdk
 
-from .mocks.mock_xrism_observations import mock_xrism_observations
-
 
 class TestXRISMScheduleHandler:
     class TestCreateXRISMObservations:
@@ -16,6 +14,7 @@ class TestXRISMScheduleHandler:
             self,
             fake_observation_df: pd.DataFrame,
             fake_xrism_instrument: sdk.TelescopeInstrument,
+            mock_xrism_observations: list[dict],
             field: str,
         ) -> None:
             """Should extract correct parameters from input DataFrame"""
@@ -38,7 +37,9 @@ class TestXRISMScheduleHandler:
             )
 
     class TestCreateXRISMAcrossSchedule:
-        def test_should_create_schedule(self) -> None:
+        def test_should_create_schedule(
+            self, mock_xrism_observations: list[dict]
+        ) -> None:
             """Should create ACROSS schedule"""
             mock_observations = [
                 sdk.ObservationCreate.model_validate(mock_xrism_observations[0])

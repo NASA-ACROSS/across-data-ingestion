@@ -1,3 +1,5 @@
+import uuid
+
 import pandas as pd
 import structlog
 from astropy.time import Time  # type: ignore[import-untyped]
@@ -42,7 +44,7 @@ def read_planned_schedule_table() -> pd.DataFrame:
     return pd.DataFrame([])
 
 
-def create_schedule(telescope_id: str, data: pd.DataFrame) -> sdk.ScheduleCreate:
+def create_schedule(telescope_id: uuid.UUID, data: pd.DataFrame) -> sdk.ScheduleCreate:
     """Create schedule metadata from schedule DataFrame"""
     begin = Time(f"{min(data['obs_start'])}", format="yday").isot
     end = Time(f"{max(data['obs_end'])}", format="yday").isot
@@ -58,7 +60,7 @@ def create_schedule(telescope_id: str, data: pd.DataFrame) -> sdk.ScheduleCreate
 
 
 def transform_to_observation(
-    instrument_id: str,
+    instrument_id: uuid.UUID,
     row: pd.Series,
     instrument_footprint: list[list[sdk.Point]] | None,
 ) -> sdk.ObservationCreate:

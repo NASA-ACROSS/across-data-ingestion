@@ -7,6 +7,8 @@ import structlog
 
 from across_data_ingestion.util.across_server import sdk
 
+from .mocks.mock_xrism_observations import mock_xrism_observations  # noqa: F401
+
 
 @pytest.fixture(autouse=True)
 def mock_logger(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
@@ -132,22 +134,24 @@ def mock_parse_too_table(
 
 
 @pytest.fixture()
-def fake_xrism_instrument() -> sdk.TelescopeInstrument:
+def fake_xrism_instrument(fake_instrument: sdk.Instrument) -> sdk.TelescopeInstrument:
     return sdk.TelescopeInstrument(
-        id="resolve_instrument_uuid",
+        id=fake_instrument.id,
         name="Resolve",
         short_name="Resolve",
         created_on=datetime.now(),
         footprints=[],
+        is_observation_request_enabled=False,
     )
 
 
 @pytest.fixture
 def fake_xrism_telescope(
+    fake_telescope: sdk.Telescope,
     fake_xrism_instrument: sdk.TelescopeInstrument,
 ) -> sdk.Telescope:
     return sdk.Telescope(
-        id="xma_telescope_id",
+        id=fake_telescope.id,
         created_on=datetime.now(),
         name="XMA",
         short_name="XMA",

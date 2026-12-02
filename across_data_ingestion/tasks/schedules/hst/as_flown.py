@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime, timedelta, timezone
 
 import pandas as pd
@@ -46,7 +47,7 @@ async def get_observation_data_from_tap() -> Table | None:
 
 def transform_to_across_schedule(
     observations: pd.DataFrame,
-    telescope_id: str,
+    telescope_id: uuid.UUID,
 ) -> sdk.ScheduleCreate:
     """Format the schedule data in the ACROSS format"""
     start_datetime = min(observations["sci_start_time"])

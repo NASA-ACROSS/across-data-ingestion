@@ -34,7 +34,7 @@ class Config(BaseConfig):
 
     @property
     def ACROSS_SERVER_URL(self):
-        url = f"{self.ACROSS_SERVER_HOST}:{self.ACROSS_SERVER_PORT}{self.ACROSS_SERVER_ROOT_PATH}{self.ACROSS_SERVER_VERSION}"
+        url = f"{self.ACROSS_SERVER_HOST}:{self.ACROSS_SERVER_PORT}{self.ACROSS_SERVER_VERSION}"
 
         # add protocol if DNE
         if not url.startswith(("http://", "https://")):
@@ -47,9 +47,6 @@ class Config(BaseConfig):
 
     def base_url(self):
         return f"{self.HOST}:{self.PORT}{self.ROOT_PATH}"
-
-    def across_server_url(self):
-        return f"{self.ACROSS_SERVER_HOST}:{self.ACROSS_SERVER_PORT}{self.ACROSS_SERVER_ROOT_PATH}{self.ACROSS_SERVER_VERSION}"
 
 
 config = Config()

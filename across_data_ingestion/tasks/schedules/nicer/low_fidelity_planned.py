@@ -1,3 +1,4 @@
+import uuid
 from typing import NamedTuple, cast
 
 import pandas as pd
@@ -37,7 +38,7 @@ class ObservationRow(NamedTuple):
 
 
 def transform_to_across_schedule(
-    telescope_id: str,
+    telescope_id: uuid.UUID,
     data: pd.DataFrame,
     status: sdk.ScheduleStatus,
     fidelity: sdk.ScheduleFidelity,
@@ -63,7 +64,7 @@ def transform_to_across_schedule(
 
 
 def transform_to_across_observation(
-    instrument_id: str,
+    instrument_id: uuid.UUID,
     row: ObservationRow,
     instrument_footprint: list[list[sdk.Point]] | None,
 ) -> sdk.ObservationCreate:

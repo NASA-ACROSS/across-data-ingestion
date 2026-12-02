@@ -1,3 +1,4 @@
+import uuid
 from collections.abc import Generator
 from datetime import datetime
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -25,19 +26,22 @@ def mock_as_flown_logger() -> Generator[MagicMock]:
 
 
 @pytest.fixture
-def fake_telescope() -> sdk.Telescope:
+def fake_telescope(
+    fake_telescope: sdk.Telescope, fake_instrument: sdk.Instrument
+) -> sdk.Telescope:
     return sdk.Telescope(
-        id="telescope_uuid",
+        id=fake_telescope.id,
         name="Chandra",
         short_name="chandra",
         created_on=datetime.now(),
         instruments=[
             sdk.TelescopeInstrument(
-                id="instrument_uuid",
+                id=fake_instrument.id,
                 name="CHANDRA ACIS",
                 short_name="ACIS",
                 created_on=datetime.now(),
                 footprints=[],
+                is_observation_request_enabled=False,
             )
         ],
     )
@@ -200,50 +204,58 @@ def fake_instruments() -> list[sdk.TelescopeInstrument]:
         {
             "name": "Instrument Name - ACIS",
             "short_name": "ACIS",
-            "id": "acis-mock-id",
+            "id": uuid.uuid4(),
             "created_on": "2025-10-09 00:00:00",
+            "is_observation_request_enabled": True,
         },
         {
             "name": "Instrument Name - ACIS-HETG",
             "short_name": "ACIS-HETG",
-            "id": "acis-hetg-mock-id",
+            "id": uuid.uuid4(),
             "created_on": "2025-10-09 00:00:00",
+            "is_observation_request_enabled": True,
         },
         {
             "name": "Instrument Name - ACIS-LETG",
             "short_name": "ACIS-LETG",
-            "id": "acis-letg-mock-id",
+            "id": uuid.uuid4(),
             "created_on": "2025-10-09 00:00:00",
+            "is_observation_request_enabled": True,
         },
         {
             "name": "Instrument Name - ACIS-CC",
             "short_name": "ACIS-CC",
-            "id": "acis-cc-mock-id",
+            "id": uuid.uuid4(),
             "created_on": "2025-10-09 00:00:00",
+            "is_observation_request_enabled": True,
         },
         {
             "name": "Instrument Name - HRC",
             "short_name": "HRC",
-            "id": "hrc-mock-id",
+            "id": uuid.uuid4(),
             "created_on": "2025-10-09 00:00:00",
+            "is_observation_request_enabled": True,
         },
         {
             "name": "Instrument Name - HRC-HETG",
             "short_name": "HRC-HETG",
-            "id": "hrc-hetg-mock-id",
+            "id": uuid.uuid4(),
             "created_on": "2025-10-09 00:00:00",
+            "is_observation_request_enabled": True,
         },
         {
             "name": "Instrument Name - HRC-LETG",
             "short_name": "HRC-LETG",
-            "id": "hrc-letg-mock-id",
+            "id": uuid.uuid4(),
             "created_on": "2025-10-09 00:00:00",
+            "is_observation_request_enabled": True,
         },
         {
             "name": "Instrument Name - HRC-Timing",
             "short_name": "HRC-Timing",
-            "id": "hrc-timing-mock-id",
+            "id": uuid.uuid4(),
             "created_on": "2025-10-09 00:00:00",
+            "is_observation_request_enabled": True,
         },
     ]
 

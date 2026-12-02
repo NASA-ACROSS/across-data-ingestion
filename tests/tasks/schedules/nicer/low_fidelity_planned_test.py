@@ -7,8 +7,6 @@ import structlog
 import across_data_ingestion.tasks.schedules.nicer.low_fidelity_planned as task
 from across_data_ingestion.util.across_server import sdk
 
-from .mocks.across_nicer_schedule import expected
-
 
 def get_mock_path(file: str = "") -> str:
     return os.path.join(os.path.dirname(__file__), "mocks/", file)
@@ -70,7 +68,10 @@ class TestIngest:
         ],
     )
     def test_should_create_schedule_with_expected_fields(
-        self, mock_schedule_api: MagicMock, field: str
+        self,
+        mock_schedule_api: MagicMock,
+        field: str,
+        fake_nicer_schedule: sdk.ScheduleCreate,
     ) -> None:
         task.ingest()
 
@@ -78,13 +79,14 @@ class TestIngest:
             mock_schedule_api.create_schedule.call_args[0][0]
         )
 
-        assert getattr(created_schedule, field) == getattr(expected, field)
+        assert getattr(created_schedule, field) == getattr(fake_nicer_schedule, field)
 
     @pytest.mark.parametrize("field", sdk.ObservationCreate.model_fields)
     def test_should_create_observation_with_expected_fields(
         self,
         mock_schedule_api: MagicMock,
         field: str,
+        fake_nicer_schedule: sdk.ScheduleCreate,
     ) -> None:
         task.ingest()
 
@@ -93,6 +95,6 @@ class TestIngest:
         )
 
         created_obs = created_schedule.observations[0]
-        expected_obs = expected.observations[0]
+        expected_obs = fake_nicer_schedule.observations[0]
 
         assert getattr(created_obs, field) == getattr(expected_obs, field)

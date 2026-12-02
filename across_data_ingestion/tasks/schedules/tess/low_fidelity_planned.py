@@ -1,4 +1,5 @@
 import ssl
+import uuid
 from datetime import datetime
 from typing import Any
 
@@ -34,7 +35,7 @@ def transform_to_across_orbit_observation(
     idx: int,
     obs: Any,  # Pandas namedtuple; no good typing for it
     pointing: Any,
-    instrument_id: str,
+    instrument_id: uuid.UUID,
     instrument_footprint: list[list[sdk.Point]] | None,
 ) -> sdk.ObservationCreate:
     # orbit start/end times are strings (non isot)
@@ -74,7 +75,7 @@ def transform_to_across_orbit_observation(
 def transform_to_across_placeholder_observation(
     pointing: Any,
     date_range: sdk.DateRange,
-    instrument_id: str,
+    instrument_id: uuid.UUID,
     instrument_footprint: list[list[sdk.Point]] | None,
 ):
     exposure_time = date_range.end - date_range.begin

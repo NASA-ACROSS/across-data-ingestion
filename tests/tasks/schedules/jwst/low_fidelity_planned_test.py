@@ -8,9 +8,8 @@ from astropy.io import ascii  # type: ignore
 from astroquery.mast import Observations  # type: ignore
 
 import across_data_ingestion.tasks.schedules.jwst.low_fidelity_planned as task
+from across_data_ingestion.util.across_server import sdk
 
-from .mocks.fake_across_jwst_plan import fake_across_plan
-from .mocks.fake_jwst_plan import fake_jwst_plan
 from .mocks.fake_mast_query_response import fake_mast_query_response
 from .mocks.fake_schedule_file_response import fake_schedule_file_response
 from .mocks.fake_science_execution_page import fake_science_execution_response_text
@@ -31,9 +30,10 @@ class Test:
     class TestIngest:
         def test_should_generate_across_schedules(
             self,
-            mock_telescope_api: MagicMock,
             mock_schedule_api: MagicMock,
             monkeypatch: pytest.MonkeyPatch,
+            fake_jwst_plan: pd.DataFrame,
+            fake_across_plan: sdk.ScheduleCreate,
         ):
             """Should generate ACROSS schedules"""
             monkeypatch.setattr(
@@ -46,7 +46,13 @@ class Test:
             mock_schedule_api.create_schedule.assert_called_with(fake_across_plan)
 
         def test_query_jwst_planned_execution_schedule_should_return_expected(
-            self, monkeypatch: pytest.MonkeyPatch
+            self,
+            monkeypatch: pytest.MonkeyPatch,
+            fake_jwst_plan: pd.DataFrame,
+            fake_jwst_instrument_miri: sdk.TelescopeInstrument,
+            fake_jwst_instrument_nircam: sdk.TelescopeInstrument,
+            fake_jwst_instrument_nirspec: sdk.TelescopeInstrument,
+            fake_jwst_instrument_niriss: sdk.TelescopeInstrument,
         ):
             """Should return correct dataframe from file result"""
             monkeypatch.setattr(
@@ -66,10 +72,10 @@ class Test:
             )
 
             instruments_info = {
-                "JWST_MIRI": "miri_instrument_id",
-                "JWST_NIRCAM": "nircam_instrument_id",
-                "JWST_NIRSPEC": "nirspec_instrument_id",
-                "JWST_NIRISS": "niriss_instrument_id",
+                "JWST_MIRI": fake_jwst_instrument_miri.id,
+                "JWST_NIRCAM": fake_jwst_instrument_nircam.id,
+                "JWST_NIRSPEC": fake_jwst_instrument_nirspec.id,
+                "JWST_NIRISS": fake_jwst_instrument_niriss.id,
             }
             jwst_planned_query = task.query_jwst_planned_execution_schedule(
                 instruments_info
@@ -169,6 +175,7 @@ class Test:
             mock_telescope_api,
             mock_schedule_api,
             monkeypatch: pytest.MonkeyPatch,
+            fake_jwst_plan: pd.DataFrame,
         ):
             """Should log info with ran at when success"""
             monkeypatch.setattr(

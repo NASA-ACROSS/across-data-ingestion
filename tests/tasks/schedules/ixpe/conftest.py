@@ -17,9 +17,9 @@ def set_mock_res_text(fake_httpx_response: MagicMock) -> None:
 
 @pytest.fixture(autouse=True)
 def set_ixpe_telescope(
-    mock_telescope_api: MagicMock, fake_ixpe_telescope: sdk.Telescope
+    mock_telescope_api: MagicMock, fake_telescope: sdk.Telescope
 ) -> None:
-    mock_telescope_api.get_telescopes.return_value = [fake_ixpe_telescope]
+    mock_telescope_api.get_telescopes.return_value = [fake_telescope]
 
 
 ## MOCK BEHAVIOR ##
@@ -32,17 +32,6 @@ def mock_logger() -> Generator[MagicMock]:
 
 
 ## FAKE DATA ##
-@pytest.fixture
-def fake_ixpe_telescope(fake_telescope: sdk.Telescope) -> sdk.Telescope:
-    fake_telescope.id = "ixpe_telescope_id"
-
-    for i in fake_telescope.instruments or []:
-        i.id = "ixpe_instrument_id"
-        i.footprints = []
-
-    return fake_telescope
-
-
 @pytest.fixture
 def fake_ixpe_schedule_df() -> pd.DataFrame:
     return pd.DataFrame(mock_ixpe_query.result)

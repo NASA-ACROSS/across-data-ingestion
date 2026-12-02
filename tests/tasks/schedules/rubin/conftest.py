@@ -7,6 +7,10 @@ import structlog
 
 from across_data_ingestion.util.across_server import sdk
 
+from .mocks.rubin_across_schedule import (  # noqa: F401
+    expected_low_fi_planned_schedule,
+)
+
 
 ## SET DATA FROM TOP-LEVEL FIXTURES ##
 @pytest.fixture(autouse=True)
@@ -32,20 +36,22 @@ def mock_logger() -> Generator[MagicMock]:
 def fake_rubin_telescope(
     fake_telescope: sdk.Telescope, fake_rubin_instruments: list[sdk.TelescopeInstrument]
 ) -> sdk.Telescope:
-    fake_telescope.id = "lsst_telescope_id"
-
     fake_telescope.instruments = fake_rubin_instruments
     return fake_telescope
 
 
 @pytest.fixture
-def fake_rubin_instruments() -> list[sdk.TelescopeInstrument]:
+def fake_rubin_instruments(
+    fake_instrument: sdk.Instrument,
+) -> list[sdk.TelescopeInstrument]:
+
     return [
         sdk.TelescopeInstrument(
-            id="lsst_instrument_id",
+            id=fake_instrument.id,
             name="LSST Camera",
             short_name="LSST_CAM",
             created_on=datetime.now(),
             footprints=[],
+            is_observation_request_enabled=False,
         )
     ]
