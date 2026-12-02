@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.2](https://github.com/NASA-ACROSS/across-data-ingestion/compare/v1.7.1...v1.7.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* **client:** bump sdk to v2.0.0 ([#372](https://github.com/NASA-ACROSS/across-data-ingestion/issues/372)) ([d89ab2b](https://github.com/NASA-ACROSS/across-data-ingestion/commit/d89ab2b0e2bca301e022f48352adfcd41c91181d))
+
 ## [1.7.1](https://github.com/NASA-ACROSS/across-data-ingestion/compare/v1.7.0...v1.7.1) (2026-08-19)
 
 
