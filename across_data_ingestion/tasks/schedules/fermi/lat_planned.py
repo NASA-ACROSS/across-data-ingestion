@@ -20,7 +20,7 @@ from ....util.across_server import client, sdk
 logger: structlog.stdlib.BoundLogger = structlog.get_logger()
 
 FERMI_LAT_POINTING_FILE_BASE_PATH = (
-    "https://fermi.gsfc.nasa.gov/ssc/observations/timeline/ft2/files/"
+    "https://heasarc.gsfc.nasa.gov/FTP/fermi/observations/timeline/ft2/files/"
 )
 
 # Fermi schedules start at Fermi week 23 on the 311th day of 2008
@@ -116,7 +116,7 @@ def parse_pointing_files(html_lines: list[str]) -> list[PointingFile]:
                     end=end,
                     rev=rev,
                     last_modified=datetime.strptime(
-                        last_modified_str, "%d-%b-%Y %H:%M"
+                        last_modified_str, "%Y-%m-%d %H:%M"
                     ),
                 )
             )
