@@ -1,0 +1,6 @@
+# uv workspace for the broker_alert Lambda functions (Python 3.13 runtime).
+# Each function is its own member, so its zip only bundles its own dependency
+# tree. Build with `make build_lambda FUNCTION=<member>`; lock with
+# `uv lock --project lambda`. boto3 is provided by the Lambda runtime.
+[tool.uv.workspace]
+members = ["common/*", "functions/*/*"]

@@ -20,6 +20,9 @@ requires-python = ">=3.12"
 
 [tool.pytest]
 asyncio_mode = "auto"
+pythonpath = ["lambda/common/broker_alert/src", "lambda/functions/ingest/kafka/src"]
 
 [tool.mypy]
 files = ["."]
+mypy_path = ["lambda/common/broker_alert/src", "lambda/functions/ingest/kafka/src"]
+explicit_package_bases = true

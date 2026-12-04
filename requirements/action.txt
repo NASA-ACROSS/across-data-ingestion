@@ -42,6 +42,8 @@ attrs==25.4.0
     # via
     #   outcome
     #   rush
+aws-lambda-powertools==3.41.0
+    # via -r requirements/test.in
 beautifulsoup4==4.15.0
     # via
     #   -r requirements/base.in
@@ -134,6 +136,7 @@ jaraco-functools==4.4.0
     # via keyring
 jmespath==1.0.1
     # via
+    #   aws-lambda-powertools
     #   boto3
     #   botocore
 jplephem==2.24
@@ -339,6 +342,7 @@ typing-extensions==4.15.0
     #   across-server-openapi-python
     #   anyio
     #   asyncer
+    #   aws-lambda-powertools
     #   beautifulsoup4
     #   fastapi
     #   logbook

@@ -73,6 +73,10 @@
   ],
   "python-envs.pythonProjects": [],
   "makefile.configureOnOpen": false,
+  "python.analysis.extraPaths": [
+    "lambda/common/broker_alert/src",
+    "lambda/functions/ingest/kafka/src"
+  ],
   "python.testing.pytestArgs": [
     "tests"
   ],

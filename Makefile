@@ -18,6 +18,14 @@ REQ_IN = $(REQ_DIR)/$(BUILD_ENV).in
 REQ_TXT = $(REQ_DIR)/$(BUILD_ENV).txt
 UV_INSTALL_SCRIPT = https://astral.sh/uv/install.sh
 
+# Lambda
+LAMBDA_DIR = lambda
+LAMBDA_SRC = lambda/functions
+LAMBDA_PYTHON = 3.13
+LAMBDA_BUILD_DIR = dist/lambda/.build-$(FUNCTION)
+LAMBDA_ZIP = dist/lambda/$(FUNCTION).zip
+LAMBDA_FUNCTIONS = kafka-alerts
+
 # Detect installed tools
 IS_UV_INSTALLED := $(shell command -v uv || echo "")
 IS_PIP_COMPILE_INSTALLED := $(shell command -v $(VENV_BIN)/pip-compile || echo "")
@@ -54,7 +62,7 @@ define ask
 endef
 
 # Tasks
-.PHONY: list_targets help init install_uv install install_hooks lock configure venv_dir venv check_env check_prod local_only install_deps start dev stop stop_all build restart reset hard_reset tail_logs temp_run test lint types run push build_deploy clean prune rm_imgs
+.PHONY: list_targets help init install_uv install install_hooks lock configure venv_dir venv check_env check_prod local_only install_deps start dev stop stop_all build restart reset hard_reset tail_logs temp_run test lint types run push build_deploy build_lambda clean prune rm_imgs
 
 list_targets: ### Internal command used for getting a list of commands for .PHONY
 	@awk '/^[a-zA-Z_\-]+:/ {sub(/:/, ""); printf "%s ", $$1} END {print ""}' $(MAKEFILE_LIST)
@@ -190,7 +198,7 @@ temp_run: ## Start a temporary container from an image with a bash shell for deb
 
 # Group: Testing
 test: ## Run automated tests
-	@$(VENV_BIN)/pytest --cov=across_data_ingestion tests/**;
+	@$(VENV_BIN)/pytest --cov=across_data_ingestion --cov=broker_alert tests/**;
 
 lint: ## Run linting
 	@$(VENV_BIN)/pre-commit run --all-files;
@@ -225,6 +233,26 @@ build_deploy: ## Build the containers for deployment -- does not use docker-comp
 		--platform linux/amd64 \
 		--provenance false \
 		--build-arg BUILD_ENV=deploy .
+
+build_lambda: ## Build a Lambda zip into dist/lambda/<FUNCTION>.zip (FUNCTION=kafka-alerts)
+	@if [ -z "$(filter $(FUNCTION),$(LAMBDA_FUNCTIONS))" ]; then \
+		echo "Invalid FUNCTION: '$(FUNCTION)'. Allowed values are: $(LAMBDA_FUNCTIONS)"; \
+		exit 1; \
+	fi
+	@rm -rf $(LAMBDA_BUILD_DIR) && mkdir -p $(LAMBDA_BUILD_DIR)
+	@cd $(LAMBDA_DIR) && uv export --package $(FUNCTION) --frozen --no-dev --no-editable --no-emit-project --quiet | \
+		uv pip install \
+			--no-compile-bytecode \
+			--no-installer-metadata \
+			--python-platform x86_64-manylinux2014 \
+			--python $(LAMBDA_PYTHON) \
+			--target $(abspath $(LAMBDA_BUILD_DIR)) \
+			--only-binary :all: \
+			--no-binary broker-alert-common \
+		-r /dev/stdin
+	@rm -f $(LAMBDA_ZIP) && cd $(LAMBDA_BUILD_DIR) && zip -qrX $(abspath $(LAMBDA_ZIP)) . -x .lock
+	@rm -rf $(LAMBDA_BUILD_DIR)
+	@echo "Built $(LAMBDA_ZIP)"
 
 # Group: Cleaning
 clean: ## Clean virtual env

@@ -4,3 +4,6 @@ pytest
 pytest-asyncio
 pytest-cov
 pytest-fastapi-deps >=0.2.3,<0.3
+
+# Runtime dependency of the Lambda functions in lambda/ (keep in line with lambda/uv.lock)
+aws-lambda-powertools
