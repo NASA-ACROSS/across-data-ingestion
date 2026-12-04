@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.3](https://github.com/NASA-ACROSS/across-data-ingestion/compare/v1.7.2...v1.7.3) (2026-12-04)
+
+
+### Bug Fixes
+
+* update fermi planned ft2 file url ([#375](https://github.com/NASA-ACROSS/across-data-ingestion/issues/375)) ([ebbad70](https://github.com/NASA-ACROSS/across-data-ingestion/commit/ebbad70c07b54901c903ae3872656450c813c01e))
+
 ## [1.7.2](https://github.com/NASA-ACROSS/across-data-ingestion/compare/v1.7.1...v1.7.2) (2026-12-02)
 
 
