@@ -15,6 +15,7 @@ class Config(BaseConfig):
     ROOT_PATH: str = ""
 
     ACROSS_SERVER_HOST: str = "http://localhost"
+    ACROSS_SERVER_PORT: int = 8000
     ACROSS_SERVER_ROOT_PATH: str = "/across/api"
     ACROSS_SERVER_VERSION: str = "/v1"
 

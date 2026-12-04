@@ -1,5 +1,6 @@
 import io
 from datetime import datetime
+from uuid import UUID
 
 import httpx
 import pandas as pd
@@ -50,7 +51,7 @@ def match_schedule_name_status_fidelity(
 
 
 def transform_to_across_schedule(
-    telescope_id: str,
+    telescope_id: UUID,
     observations: pd.DataFrame,
     schedule_name: str,
 ) -> sdk.ScheduleCreate:
