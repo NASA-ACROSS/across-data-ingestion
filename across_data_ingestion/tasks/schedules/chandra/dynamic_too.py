@@ -27,7 +27,7 @@ def read_chandra_too_schedule_page(url: str = CHANDRA_TOO_SCHEDULE_PAGE_PATH) ->
     return response.text
 
 
-def match_schedule_name_status_fidelity(
+def parse_status_and_fidelity(
     schedule_name: str,
 ) -> tuple[sdk.ScheduleStatus, sdk.ScheduleFidelity]:
     """
@@ -59,9 +59,7 @@ def transform_to_across_schedule(
     begin = datetime.strptime(observations["Start"].min(), "%Y:%j:%H:%M:%S.%f")
     end = datetime.strptime(observations["Stop"].max(), "%Y:%j:%H:%M:%S.%f")
 
-    schedule_status, schedule_fidelity = match_schedule_name_status_fidelity(
-        schedule_name
-    )
+    schedule_status, schedule_fidelity = parse_status_and_fidelity(schedule_name)
 
     return sdk.ScheduleCreate(
         telescope_id=telescope_id,

@@ -40,7 +40,33 @@ class TestChandraDynamicToOScheduleIngestionTask:
         call = mock_schedule_api.create_schedule.call_args_list[0]
         assert not any(["CAL" in obs.object_name for obs in call[0][0].observations])
 
-    class TestMatchScheduleNameStatusFidelity:
+    @pytest.mark.asyncio
+    async def test_should_log_warning_when_no_heading_found(
+        self,
+        mock_dynamic_too_logger: MagicMock,
+        mock_read_chandra_too_page_no_heading: AsyncMock,
+    ):
+        """Should log warning when the schedule table has no heading"""
+        await ingest()
+        call = mock_dynamic_too_logger.warning.call_args_list[0]
+        assert "Could not read schedule name heading" in call.args[0]
+
+    @pytest.mark.asyncio
+    async def test_should_log_warning_when_telescope_has_no_instruments(
+        self,
+        mock_dynamic_too_logger: MagicMock,
+        mock_telescope_api: AsyncMock,
+    ):
+        """Should log warning when telescope has no instruments"""
+        mock_telescope = MagicMock()
+        mock_telescope.instruments = None
+        mock_telescope_api.get_telescopes.return_value = [mock_telescope]
+
+        await ingest()
+        call = mock_dynamic_too_logger.warning.call_args_list[0]
+        assert "No instruments" in call.args[0]
+
+    class TestParseStatusAndFidelity:
         @pytest.mark.parametrize(
             "too_page_fixture",
             [
@@ -84,22 +110,6 @@ class TestChandraDynamicToOScheduleIngestionTask:
             call = mock_schedule_api.create_schedule.call_args_list[0]
             assert call[0][0].fidelity == fidelity
 
-    class TestWarnings:
-        @pytest.mark.asyncio
-        async def test_should_log_warning_when_telescope_has_no_instruments(
-            self,
-            mock_dynamic_too_logger: MagicMock,
-            mock_telescope_api: AsyncMock,
-        ):
-            """Should log warning when telescope has no instruments"""
-            mock_telescope = MagicMock()
-            mock_telescope.instruments = None
-            mock_telescope_api.get_telescopes.return_value = [mock_telescope]
-
-            await ingest()
-            call = mock_dynamic_too_logger.warning.call_args_list[0]
-            assert "No instruments" in call.args[0]
-
         @pytest.mark.asyncio
         async def test_should_log_warning_when_heading_has_bad_schedule_name(
             self,
@@ -112,14 +122,3 @@ class TestChandraDynamicToOScheduleIngestionTask:
             assert (
                 "Could not parse schedule name for status and fidelity" in call.args[0]
             )
-
-        @pytest.mark.asyncio
-        async def test_should_log_warning_when_no_heading_found(
-            self,
-            mock_dynamic_too_logger: MagicMock,
-            mock_read_chandra_too_page_no_heading: AsyncMock,
-        ):
-            """Should log warning when the schedule table has no heading"""
-            await ingest()
-            call = mock_dynamic_too_logger.warning.call_args_list[0]
-            assert "Could not read schedule name heading" in call.args[0]
